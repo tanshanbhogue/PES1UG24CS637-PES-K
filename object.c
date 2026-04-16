@@ -185,7 +185,36 @@ int header_len = snprintf(header, sizeof(header), "%s %zu", type_str, len) + 1;
 // Returns 0 on success, -1 on error (file not found, corrupt, etc.).
 int object_read(const ObjectID *id, ObjectType *type_out, void **data_out, size_t *len_out) {
     // TODO: Implement
-    
+    char path[512];
+object_path(id, path, sizeof(path));
+
+FILE *f = fopen(path, "rb");
+if (!f) return -1;
+
+fseek(f, 0, SEEK_END);
+size_t size = ftell(f);
+rewind(f);
+
+char *buffer = malloc(size);
+if (!buffer) {
+    fclose(f);
+    return -1;
+}
+
+if (fread(buffer, 1, size, f) != size) {
+    fclose(f);
+    free(buffer);
+    return -1;
+}
+fclose(f);
+
+ObjectID check_id;
+compute_hash(buffer, size, &check_id);
+
+if (memcmp(check_id.hash, id->hash, HASH_SIZE) != 0) {
+    free(buffer);
+    return -1;
+}
     (void)id; (void)type_out; (void)data_out; (void)len_out;
     return -1;
 }
