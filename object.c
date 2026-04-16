@@ -215,6 +215,36 @@ if (memcmp(check_id.hash, id->hash, HASH_SIZE) != 0) {
     free(buffer);
     return -1;
 }
+char *null_pos = memchr(buffer, '\0', size);
+if (!null_pos) {
+    free(buffer);
+    return -1;
+}
+
+char type_str[10];
+size_t obj_size;
+
+sscanf(buffer, "%s %zu", type_str, &obj_size);
+
+if (strcmp(type_str, "blob") == 0) *type_out = OBJ_BLOB;
+else if (strcmp(type_str, "tree") == 0) *type_out = OBJ_TREE;
+else if (strcmp(type_str, "commit") == 0) *type_out = OBJ_COMMIT;
+else {
+    free(buffer);
+    return -1;
+}
+
+*len_out = obj_size;
+*data_out = malloc(obj_size);
+if (!*data_out) {
+    free(buffer);
+    return -1;
+}
+
+memcpy(*data_out, null_pos + 1, obj_size);
+
+free(buffer);
+return 0;
     (void)id; (void)type_out; (void)data_out; (void)len_out;
     return -1;
 }
