@@ -138,6 +138,13 @@ if (!full) return -1;
 
 memcpy(full, header, header_len);
 memcpy(full + header_len, data, len);
+
+compute_hash(full, total_len, id_out);
+
+if (object_exists(id_out)) {
+    free(full);
+    return 0;
+}
     (void)id; (void)type_out; (void)data_out; (void)len_out;
     return -1;
 }
