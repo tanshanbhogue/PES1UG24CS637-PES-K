@@ -144,6 +144,28 @@ compute_hash(full, total_len, id_out);
 if (object_exists(id_out)) {
     free(full);
     return 0;
+}char path[512];
+object_path(id_out, path, sizeof(path));
+
+char dir[512];
+strncpy(dir, path, sizeof(dir));
+dir[strlen(dir) - strlen(strrchr(path, '/'))] = '\0';
+
+mkdir(dir, 0755);
+
+char temp_path[512];
+snprintf(temp_path, sizeof(temp_path), "%s.tmp", path);
+
+int fd = open(temp_path, O_CREAT | O_WRONLY | O_TRUNC, 0644);
+if (fd < 0) {
+    free(full);
+    return -1;
+}
+
+if (write(fd, full, total_len) != (ssize_t)total_len) {
+    close(fd);
+    free(full);
+    return -1;
 }
     (void)id; (void)type_out; (void)data_out; (void)len_out;
     return -1;
