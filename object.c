@@ -102,37 +102,7 @@ if (type == OBJ_BLOB) type_str = "blob";
 else if (type == OBJ_TREE) type_str = "tree";
 else if (type == OBJ_COMMIT) type_str = "commit";
 else return -1;
-
-int header_len = snprintf(header, sizeof(header), "%s %zu", type_str, len) + 1;
-    (void)type; (void)data; (void)len; (void)id_out;
-    return -1;
-}
-
-// Read an object from the store.
-//
-// Steps:
-//   1. Build the file path from the hash using object_path()
-//   2. Open and read the entire file
-//   3. Parse the header to extract the type string and size
-//   4. Verify integrity: recompute the SHA-256 of the file contents
-//      and compare to the expected hash (from *id). Return -1 if mismatch.
-//   5. Set *type_out to the parsed ObjectType
-//   6. Allocate a buffer, copy the data portion (after the \0), set *data_out and *len_out
-//
-// HINTS - Useful syscalls and functions for this phase:
-//   - object_path        : getting the target file path
-//   - fopen, fread, fseek: reading the file into memory
-//   - memchr             : safely finding the '\0' separating header and data
-//   - strncmp            : parsing the type string ("blob", "tree", "commit")
-//   - compute_hash       : re-hashing the read data for integrity verification
-//   - memcmp             : comparing the computed hash against the requested hash
-//   - malloc, memcpy     : allocating and returning the extracted data
-//
-// The caller is responsible for calling free(*data_out).
-// Returns 0 on success, -1 on error (file not found, corrupt, etc.).
-int object_read(const ObjectID *id, ObjectType *type_out, void **data_out, size_t *len_out) {
-    // TODO: Implement
-    size_t total_len = header_len + len;
+size_t total_len = header_len + len;
 char *full = malloc(total_len);
 if (!full) return -1;
 
@@ -167,6 +137,55 @@ if (write(fd, full, total_len) != (ssize_t)total_len) {
     free(full);
     return -1;
 }
+
+fsync(fd);
+close(fd);
+
+if (rename(temp_path, path) != 0) {
+    free(full);
+    return -1;
+}
+
+int dir_fd = open(dir, O_DIRECTORY);
+if (dir_fd >= 0) {
+    fsync(dir_fd);
+    close(dir_fd);
+}
+
+free(full);
+return 0;
+
+
+int header_len = snprintf(header, sizeof(header), "%s %zu", type_str, len) + 1;
+    (void)type; (void)data; (void)len; (void)id_out;
+    return -1;
+}
+
+// Read an object from the store.
+//
+// Steps:
+//   1. Build the file path from the hash using object_path()
+//   2. Open and read the entire file
+//   3. Parse the header to extract the type string and size
+//   4. Verify integrity: recompute the SHA-256 of the file contents
+//      and compare to the expected hash (from *id). Return -1 if mismatch.
+//   5. Set *type_out to the parsed ObjectType
+//   6. Allocate a buffer, copy the data portion (after the \0), set *data_out and *len_out
+//
+// HINTS - Useful syscalls and functions for this phase:
+//   - object_path        : getting the target file path
+//   - fopen, fread, fseek: reading the file into memory
+//   - memchr             : safely finding the '\0' separating header and data
+//   - strncmp            : parsing the type string ("blob", "tree", "commit")
+//   - compute_hash       : re-hashing the read data for integrity verification
+//   - memcmp             : comparing the computed hash against the requested hash
+//   - malloc, memcpy     : allocating and returning the extracted data
+//
+// The caller is responsible for calling free(*data_out).
+// Returns 0 on success, -1 on error (file not found, corrupt, etc.).
+int object_read(const ObjectID *id, ObjectType *type_out, void **data_out, size_t *len_out) {
+    // TODO: Implement
+    
     (void)id; (void)type_out; (void)data_out; (void)len_out;
     return -1;
 }
