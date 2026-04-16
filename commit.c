@@ -206,6 +206,10 @@ if (head_read(&parent_id) == 0) {
 } else {
     c.has_parent = 0;
 }
+snprintf(c.author, sizeof(c.author), "%s", pes_author());
+c.timestamp = (uint64_t)time(NULL);
+
+snprintf(c.message, sizeof(c.message), "%s", message);
 
     (void)message; (void)commit_id_out;
     return -1;
