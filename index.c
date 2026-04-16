@@ -175,6 +175,26 @@ return 0;
 int index_save(const Index *index) {
     // TODO: Implement atomic index saving
     // (See Lab Appendix for logical steps)
+    Index sorted = *index;
+
+int cmp(const void *a, const void *b) {
+    return strcmp(((IndexEntry*)a)->path, ((IndexEntry*)b)->path);
+}
+
+qsort(sorted.entries, sorted.count, sizeof(IndexEntry), cmp);
+
+FILE *f = fopen(".pes/index.tmp", "w");
+if (!f) return -1;
+
+for (int i = 0; i < sorted.count; i++) {
+    IndexEntry *e = &sorted.entries[i];
+
+    char hash_hex[HASH_HEX_SIZE + 1];
+    hash_to_hex(&e->id, hash_hex);
+
+    fprintf(f, "%o %s %ld %zu %s\n",
+            e->mode, hash_hex, e->mtime_sec, e->size, e->path);
+}
     (void)index;
     return -1;
 }
