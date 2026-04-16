@@ -137,6 +137,27 @@ int index_status(const Index *index) {
 int index_load(Index *index) {
     // TODO: Implement index loading
     // (See Lab Appendix for logical steps)
+    index->count = 0;
+
+FILE *f = fopen(".pes/index", "r");
+if (!f) return 0;
+
+while (index->count < MAX_INDEX_ENTRIES) {
+    IndexEntry *e = &index->entries[index->count];
+
+    char hash_hex[HASH_HEX_SIZE + 1];
+
+    if (fscanf(f, "%o %64s %ld %zu %s\n",
+               &e->mode, hash_hex, &e->mtime_sec, &e->size, e->path) != 5)
+        break;
+
+    hex_to_hash(hash_hex, &e->id);
+
+    index->count++;
+}
+
+fclose(f);
+return 0;
     (void)index;
     return -1;
 }
