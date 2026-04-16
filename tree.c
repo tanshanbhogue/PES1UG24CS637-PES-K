@@ -138,6 +138,15 @@ if (index_load(&idx) != 0) return -1;
 Tree tree = {0};
 for (int i = 0; i < idx.count; i++) {
     IndexEntry *e = &idx.entries[i];
+        if (strchr(e->path, '/')) continue;
+
+    TreeEntry *te = &tree.entries[tree.count++];
+
+    te->mode = get_file_mode(e->path);
+    strncpy(te->name, e->path, sizeof(te->name));
+    te->hash = e->id;
+}
+
     (void)id_out;
     return -1;
 }
