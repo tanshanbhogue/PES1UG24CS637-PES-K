@@ -210,7 +210,21 @@ snprintf(c.author, sizeof(c.author), "%s", pes_author());
 c.timestamp = (uint64_t)time(NULL);
 
 snprintf(c.message, sizeof(c.message), "%s", message);
+void *data;
+size_t len;
 
+if (commit_serialize(&c, &data, &len) != 0) return -1;
+
+if (object_write(OBJ_COMMIT, data, len, commit_id_out) != 0) {
+    free(data);
+    return -1;
+}
+
+free(data);
+
+if (head_update(commit_id_out) != 0) return -1;
+
+return 0;
     (void)message; (void)commit_id_out;
     return -1;
 }
