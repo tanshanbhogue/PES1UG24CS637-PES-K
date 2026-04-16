@@ -194,7 +194,13 @@ for (int i = 0; i < sorted.count; i++) {
 
     fprintf(f, "%o %s %ld %zu %s\n",
             e->mode, hash_hex, e->mtime_sec, e->size, e->path);
-}
+}fflush(f);
+fsync(fileno(f));
+fclose(f);
+
+rename(".pes/index.tmp", ".pes/index");
+
+return 0;
     (void)index;
     return -1;
 }
