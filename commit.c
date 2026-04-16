@@ -196,6 +196,9 @@ int head_update(const ObjectID *new_commit) {
 int commit_create(const char *message, ObjectID *commit_id_out) {
     // TODO: Implement commit creation
     // (See Lab Appendix for logical steps)
+    Commit c = {0};
+
+if (tree_from_index(&c.tree) != 0) return -1;
     (void)message; (void)commit_id_out;
     return -1;
 }
