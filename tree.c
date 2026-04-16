@@ -136,6 +136,8 @@ int tree_from_index(ObjectID *id_out) {
 if (index_load(&idx) != 0) return -1;
 
 Tree tree = {0};
+for (int i = 0; i < idx.count; i++) {
+    IndexEntry *e = &idx.entries[i];
     (void)id_out;
     return -1;
 }
